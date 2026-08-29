@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rekap Vendor & Material Mobile</title>
+    <!-- Tailwind CSS v4 -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- FontAwesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom Scrollbar for dark theme */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #18181b; } /* zinc-900 */
+        ::-webkit-scrollbar-thumb { background: #ea580c; border-radius: 4px; } /* orange-600 */
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200 min-h-screen flex flex-col font-sans select-none pb-20">
+
+    <!-- Top Mobile Header -->
+    <header class="sticky top-0 z-40 bg-black border-b border-orange-600 shadow-md px-4 py-3 flex justify-between items-center">
+        <div class="flex items-center space-x-3">
+            <div class="w-9 h-9 rounded-xl bg-orange-600 flex items-center justify-center text-black font-bold shadow-lg shadow-orange-600/20">
+                <i class="fa-solid fa-helmet-safety text-sm"></i>
+            </div>
+            <div>
+                <h1 class="font-black text-lg tracking-tight text-white leading-tight">Rekap<span class="text-orange-500">Vendor</span></h1>
+                <p class="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold">Data Material</p>
+            </div>
+        </div>
+        <div class="flex items-center">
+            <!-- Tombol Tambah Vendor Utama -->
+            <button onclick="bukaModalVendor()" class="w-10 h-10 rounded-full bg-orange-600 flex items-center justify-center text-black shadow-lg shadow-orange-600/30 hover:bg-orange-500 transition active:scale-95 cursor-pointer">
+                <i class="fa-solid fa-plus text-lg"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container (Mobile App Layout) -->
+    <main class="flex-1 max-w-md w-full mx-auto px-4 pt-5 pb-20 flex flex-col gap-5">
+
+        <!-- Bar Pencarian Cepat & Aksi Data -->
+        <div class="flex flex-col gap-3">
+            <div class="relative w-full">
+                <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-zinc-400">
+                    <i class="fa-solid fa-search text-sm"></i>
+                </span>
+                <input type="text" id="inputSearch" onkeyup="filterData()" placeholder="Cari vendor, telepon, atau alamat..." 
+                    class="w-full pl-11 pr-4 py-3 bg-zinc-900 border border-zinc-800 rounded-2xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-orange-500 shadow-inner transition placeholder-zinc-600">
+            </div>
+            
+            <!-- Tombol Baris Kedua: Backup/Restore & WhatsApp Share Multi-Select -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="bukaModalBackup()" class="bg-zinc-900 border border-zinc-800 text-zinc-300 py-2.5 px-3 rounded-2xl text-xs font-bold flex items-center justify-center space-x-2 shadow-sm active:bg-zinc-800 transition cursor-pointer">
+                    <i class="fa-solid fa-file-arrow-down text-orange-500 text-lg"></i>
+                    <span>Data File</span>
+                </button>
+                <button onclick="bukaModalShare()" class="bg-zinc-900 border border-zinc-800 text-zinc-300 py-2.5 px-3 rounded-2xl text-xs font-bold flex items-center justify-center space-x-2 shadow-sm active:bg-zinc-800 transition cursor-pointer">
+                    <i class="fa-brands fa-whatsapp text-red-500 text-lg"></i>
+                    <span>Kirim WA</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Info Status Data -->
+        <div class="flex justify-between items-center px-1 text-xs text-zinc-500 font-medium">
+            <span id="infoTotalVendor">Menampilkan 0 vendor</span>
+            <button class="text-orange-500 active:text-orange-400 cursor-pointer flex items-center" onclick="resetSearch()"><i class="fa-solid fa-rotate-right mr-1.5"></i>Reset Filter</button>
+        </div>
+
+        <!-- Daftar Kartu Vendor -->
+        <div id="listVendorContainer" class="flex flex-col gap-4">
+            <!-- Render via JS -->
+        </div>
+
+    </main>
+
+    <!-- Bottom Navigation Bar Khusus Smartphone -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-black/95 backdrop-blur-md border-t border-orange-600/50 py-2 px-6 flex justify-around items-center z-30 shadow-[0_-5px_15px_rgba(234,88,12,0.1)]">
+        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="flex flex-col items-center text-orange-500 text-[10px] font-bold gap-1 cursor-pointer">
+            <i class="fa-solid fa-house text-lg"></i>
+            <span>Beranda</span>
+        </button>
+        <button onclick="bukaModalVendor()" class="flex flex-col items-center text-zinc-500 hover:text-orange-500 text-[10px] font-bold gap-1 transition cursor-pointer">
+            <i class="fa-solid fa-user-plus text-lg"></i>
+            <span>Tambah</span>
+        </button>
+        <button onclick="bukaModalShare()" class="flex flex-col items-center text-zinc-500 hover:text-red-500 text-[10px] font-bold gap-1 transition cursor-pointer">
+            <i class="fa-brands fa-whatsapp text-lg"></i>
+            <span>Share</span>
+        </button>
+        <button onclick="bukaModalBackup()" class="flex flex-col items-center text-zinc-500 hover:text-orange-500 text-[10px] font-bold gap-1 transition cursor-pointer">
+            <i class="fa-solid fa-database text-lg"></i>
+            <span>Backup</span>
+        </button>
+    </nav>
+
+    <!-- ================== MODALS ================== -->
+
+    <!-- MODAL 1: Popup List Material (Menghindari scroll panjang di halaman utama) -->
+    <div id="modalListMaterial" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden justify-end flex-col z-[40] transition-all">
+        <div class="bg-zinc-900 rounded-t-3xl p-6 shadow-[0_-10px_40px_rgba(234,88,12,0.15)] max-h-[90vh] flex flex-col animate-in slide-in-from-bottom">
+            <div class="w-12 h-1.5 bg-zinc-700 rounded-full mx-auto mb-4"></div>
+            <div class="flex justify-between items-center mb-2">
+                <div>
+                    <h3 id="modalListMaterialTitle" class="font-black text-xl text-white">Daftar Material</h3>
+                    <p id="modalListMaterialSubtitle" class="text-xs text-orange-500 font-semibold"></p>
+                </div>
+                <button onclick="tutupModalListMaterial()" class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <button onclick="bukaModalMaterial(currentVendorId)" class="w-full py-3 my-4 bg-orange-600 text-black font-black text-sm rounded-xl shadow-lg flex items-center justify-center space-x-2 active:scale-95 transition cursor-pointer">
+                <i class="fa-solid fa-plus"></i>
+                <span>Tambah Material Baru</span>
+            </button>
+
+            <!-- Container List Material -->
+            <div id="containerListMaterial" class="flex flex-col gap-3 overflow-y-auto pb-6">
+                <!-- Rendered via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Tambah / Edit Vendor -->
+    <div id="modalVendor" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden justify-end flex-col z-50 transition-all">
+        <div class="bg-zinc-900 border-t border-orange-600/30 rounded-t-3xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto transform animate-in slide-in-from-bottom">
+            <div class="w-12 h-1.5 bg-zinc-700 rounded-full mx-auto mb-4"></div>
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="modalVendorTitle" class="font-black text-xl text-white">Tambah Vendor Baru</h3>
+                <button onclick="tutupModalVendor()" class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-400"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="formVendor" onsubmit="simpanVendor(event)" class="space-y-4">
+                <input type="hidden" id="vendorId">
+                <div>
+                    <label class="block text-xs font-bold mb-1.5 text-zinc-400 uppercase tracking-wider">Nama Toko / Vendor</label>
+                    <input type="text" id="namaVendor" required placeholder="Contoh: TB. Berkah Jaya" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 placeholder-zinc-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1.5 text-zinc-400 uppercase tracking-wider">Nomor Telepon / WA</label>
+                    <input type="tel" id="noTelpon" required placeholder="Contoh: 08123456789" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 placeholder-zinc-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1.5 text-zinc-400 uppercase tracking-wider">Alamat Lengkap</label>
+                    <textarea id="alamatVendor" rows="3" required placeholder="Contoh: Jl. Raya Sudirman No. 45" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-orange-500 focus:ring-1 focus:ring-orange-500 placeholder-zinc-700"></textarea>
+                </div>
+                <div class="pt-4 flex gap-3">
+                    <button type="button" onclick="tutupModalVendor()" class="flex-1 py-3.5 bg-zinc-800 text-zinc-300 font-bold text-sm rounded-xl active:bg-zinc-700">Batal</button>
+                    <button type="submit" class="flex-1 py-3.5 bg-orange-600 text-black font-black text-sm rounded-xl shadow-lg active:scale-95 transition">Simpan Vendor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Tambah / Edit Material (Lebih tinggi z-index nya agar bisa menumpuk list material) -->
+    <div id="modalMaterial" class="fixed inset-0 bg-black/90 backdrop-blur-md hidden justify-end flex-col z-[60]">
+        <div class="bg-zinc-900 border-t border-red-600/30 rounded-t-3xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-zinc-700 rounded-full mx-auto mb-4"></div>
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="modalMaterialTitle" class="font-black text-xl text-white">Tambah Material</h3>
+                <button onclick="tutupModalMaterial()" class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-400"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="formMaterial" onsubmit="simpanMaterial(event)" class="space-y-4">
+                <input type="hidden" id="targetVendorId">
+                <input type="hidden" id="materialId">
+                <div>
+                    <label class="block text-xs font-bold mb-1.5 text-zinc-400 uppercase tracking-wider">Kategori / Tipe</label>
+                    <input type="text" id="tipeMaterial" required placeholder="Contoh: Semen, Besi, Pasir" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 placeholder-zinc-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1.5 text-zinc-400 uppercase tracking-wider">Nama / Spesifikasi Lengkap</label>
+                    <input type="text" id="namaMaterial" required placeholder="Contoh: Semen Gresik 40kg" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 placeholder-zinc-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1.5 text-zinc-400 uppercase tracking-wider">Harga Satuan (Rp)</label>
+                    <input type="number" id="hargaMaterial" required placeholder="Contoh: 58000" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 placeholder-zinc-700">
+                </div>
+                <div class="pt-4 flex gap-3">
+                    <button type="button" onclick="tutupModalMaterial()" class="flex-1 py-3.5 bg-zinc-800 text-zinc-300 font-bold text-sm rounded-xl active:bg-zinc-700">Batal</button>
+                    <button type="submit" class="flex-1 py-3.5 bg-red-600 text-white font-black text-sm rounded-xl shadow-lg shadow-red-600/20 active:scale-95 transition">Simpan Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 4: Pilihan Share WhatsApp -->
+    <div id="modalShare" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden justify-end flex-col z-50">
+        <div class="bg-zinc-900 rounded-t-3xl p-6 shadow-2xl max-h-[85vh] flex flex-col">
+            <div class="w-12 h-1.5 bg-zinc-700 rounded-full mx-auto mb-4"></div>
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="font-black text-xl text-white flex items-center"><i class="fa-brands fa-whatsapp text-red-500 mr-2 text-2xl"></i> Bagikan ke WA</h3>
+                <button onclick="tutupModalShare()" class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-400"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-zinc-400 mb-4">Pilih vendor untuk diekspor harganya:</p>
+            
+            <div class="flex justify-between items-center mb-3 px-1 border-b border-zinc-800 pb-2">
+                <span class="text-xs font-bold text-zinc-300 uppercase tracking-wider">Daftar Vendor</span>
+                <button onclick="pilihSemuaVendor(true)" class="text-xs text-orange-500 font-bold cursor-pointer">Pilih Semua</button>
+            </div>
+
+            <!-- List Checkbox Vendor -->
+            <div id="listCheckboxVendor" class="flex flex-col gap-2 overflow-y-auto mb-4 pb-2">
+                <!-- Render via JS -->
+            </div>
+
+            <button onclick="kirimPilihanKeWA()" class="w-full py-4 bg-red-600 text-white font-black text-sm rounded-xl shadow-lg shadow-red-600/20 flex items-center justify-center space-x-2 active:scale-95 transition cursor-pointer mt-auto">
+                <i class="fa-brands fa-whatsapp text-lg"></i>
+                <span>Kirim via WhatsApp</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MODAL 5: Import / Export Data CSV & JSON -->
+    <div id="modalBackup" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden justify-end flex-col z-50">
+        <div class="bg-zinc-900 rounded-t-3xl p-6 shadow-2xl max-h-[85vh] overflow-y-auto">
+            <div class="w-12 h-1.5 bg-zinc-700 rounded-full mx-auto mb-4"></div>
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="font-black text-xl text-white flex items-center"><i class="fa-solid fa-database text-orange-500 mr-2"></i> File Data</h3>
+                <button onclick="tutupModalBackup()" class="w-8 h-8 rounded-full bg-zinc-800 flex items-center justify-center text-zinc-400"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="p-5 bg-zinc-950 border border-zinc-800 rounded-2xl">
+                    <h4 class="font-bold mb-1 text-white text-sm">Export Data (Unduh)</h4>
+                    <p class="text-xs text-zinc-500 mb-4">Simpan cadangan data vendor dan material Anda.</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="exportJSON()" class="py-3 bg-zinc-800 text-white rounded-xl text-xs font-bold border border-zinc-700 active:bg-zinc-700 flex items-center justify-center space-x-2 cursor-pointer">
+                            <i class="fa-solid fa-code text-orange-500"></i> <span>JSON</span>
+                        </button>
+                        <button onclick="exportCSV()" class="py-3 bg-zinc-800 text-white rounded-xl text-xs font-bold border border-zinc-700 active:bg-zinc-700 flex items-center justify-center space-x-2 cursor-pointer">
+                            <i class="fa-solid fa-file-csv text-red-500"></i> <span>CSV</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="p-5 bg-zinc-950 border border-zinc-800 rounded-2xl">
+                    <h4 class="font-bold mb-1 text-white text-sm">Import Data (Pulihkan)</h4>
+                    <p class="text-xs text-zinc-500 mb-4">Unggah file JSON/CSV untuk mengembalikan data.</p>
+                    <div class="relative">
+                        <input type="file" id="fileInput" accept=".json,.csv" onchange="importData(event)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                        <div class="w-full py-4 bg-orange-600 rounded-xl text-black font-black text-sm text-center flex items-center justify-center space-x-2">
+                            <i class="fa-solid fa-upload"></i>
+                            <span>Pilih File Data</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skrip Aplikasi Mobile & Logika -->
+    <script>
+        // State
+        let currentVendorId = null;
+
+        // Database LocalStorage State
+        let dataVendor = JSON.parse(localStorage.getItem('rekap_vendor_mobile')) || [
+            {
+                id: 1,
+                nama: "TB. Sumber Makmur",
+                telp: "081298765432",
+                alamat: "Jl. Diponegoro No. 88, Kota",
+                material: [
+                    { id: 101, tipe: "Semen", nama: "Semen Holcim / Dynamix 40kg", harga: 57000 },
+                    { id: 102, tipe: "Besi", nama: "Besi Beton 12mm SNI", harga: 85000 }
+                ]
+            }
+        ];
+
+        function simpanKeStorage() {
+            localStorage.setItem('rekap_vendor_mobile', JSON.stringify(dataVendor));
+            renderListVendor();
+        }
+
+        // Render Daftar Vendor (Hanya Ringkasan)
+        function renderListVendor(filter = "") {
+            const container = document.getElementById('listVendorContainer');
+            container.innerHTML = "";
+
+            let filteredData = dataVendor.filter(vendor => {
+                const matchVendor = vendor.nama.toLowerCase().includes(filter) || 
+                                    vendor.alamat.toLowerCase().includes(filter) ||
+                                    vendor.telp.includes(filter);
+                return matchVendor;
+            });
+
+            document.getElementById('infoTotalVendor').innerText = `Total: ${filteredData.length} vendor`;
+
+            if (filteredData.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-16 bg-zinc-900 border border-zinc-800 rounded-3xl p-6">
+                        <i class="fa-solid fa-box-open text-4xl text-zinc-700 mb-3"></i>
+                        <p class="text-sm font-semibold text-zinc-400">Belum ada data vendor.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredData.forEach(vendor => {
+                let card = document.createElement('div');
+                card.className = "bg-zinc-900 border-l-4 border-l-orange-600 rounded-2xl p-4 shadow-sm flex flex-col gap-3 relative overflow-hidden";
+                card.innerHTML = `
+                    <div class="flex justify-between items-start">
+                        <div class="pr-10">
+                            <h3 class="font-black text-lg text-white mb-1 leading-tight">${vendor.nama}</h3>
+                            <div class="space-y-1">
+                                <p class="text-xs text-zinc-400 flex items-center font-medium"><i class="fa-solid fa-phone w-4 text-orange-500"></i>${vendor.telp}</p>
+                                <p class="text-xs text-zinc-400 flex items-center font-medium"><i class="fa-solid fa-location-dot w-4 text-red-500"></i>${vendor.alamat}</p>
+                            </div>
+                        </div>
+                        <div class="absolute top-4 right-4 flex flex-col gap-2">
+                            <button onclick="editVendor(${vendor.id})" class="w-8 h-8 rounded-full bg-zinc-800 text-orange-500 flex items-center justify-center cursor-pointer active:scale-90 transition"><i class="fa-solid fa-pen text-xs"></i></button>
+                            <button onclick="hapusVendor(${vendor.id})" class="w-8 h-8 rounded-full bg-zinc-800 text-red-500 flex items-center justify-center cursor-pointer active:scale-90 transition"><i class="fa-solid fa-trash text-xs"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-zinc-800 flex justify-between items-center mt-1">
+                        <div class="flex items-center space-x-2">
+                            <div class="bg-zinc-950 px-2 py-1 rounded-lg border border-zinc-800">
+                                <span class="text-orange-500 font-black text-sm">${vendor.material.length}</span>
+                                <span class="text-[10px] text-zinc-500 font-bold uppercase">Material</span>
+                            </div>
+                        </div>
+                        <button onclick="bukaModalListMaterial(${vendor.id})" class="px-4 py-2 bg-zinc-800 hover:bg-orange-600 text-white hover:text-black text-xs font-bold rounded-xl transition cursor-pointer flex items-center space-x-1">
+                            <span>Kelola Data</span> <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function filterData() {
+            const keyword = document.getElementById('inputSearch').value.toLowerCase();
+            renderListVendor(keyword);
+        }
+
+        function resetSearch() {
+            document.getElementById('inputSearch').value = "";
+            renderListVendor();
+        }
+
+        // ================= MODAL LIST MATERIAL (POPUP KHUSUS) =================
+        function bukaModalListMaterial(id) {
+            currentVendorId = id;
+            let vendor = dataVendor.find(v => v.id == id);
+            if(!vendor) return;
+
+            document.getElementById('modalListMaterialTitle').innerText = vendor.nama;
+            document.getElementById('modalListMaterialSubtitle').innerText = `${vendor.material.length} Jenis Material Tersimpan`;
+            
+            renderIsiListMaterial(vendor);
+
+            document.getElementById('modalListMaterial').classList.remove('hidden');
+            document.getElementById('modalListMaterial').classList.add('flex');
+        }
+
+        function tutupModalListMaterial() {
+            currentVendorId = null;
+            document.getElementById('modalListMaterial').classList.remove('flex');
+            document.getElementById('modalListMaterial').classList.add('hidden');
+        }
+
+        function renderIsiListMaterial(vendor) {
+            const container = document.getElementById('containerListMaterial');
+            container.innerHTML = "";
+
+            if (vendor.material.length === 0) {
+                container.innerHTML = `<p class="text-xs text-zinc-500 italic text-center py-6 bg-zinc-950 rounded-xl">Belum ada material untuk vendor ini.</p>`;
+                return;
+            }
+
+            vendor.material.forEach(m => {
+                let div = document.createElement('div');
+                div.className = "bg-zinc-950 p-3.5 rounded-2xl border border-zinc-800 flex justify-between items-center";
+                div.innerHTML = `
+                    <div class="flex-1 pr-2">
+                        <span class="inline-block px-2 py-0.5 bg-zinc-800 text-orange-500 font-bold rounded text-[10px] mb-1 tracking-wider uppercase">${m.tipe}</span>
+                        <div class="font-bold text-white text-sm leading-tight">${m.nama}</div>
+                        <div class="text-red-500 font-black mt-1 text-sm">Rp ${Number(m.harga).toLocaleString('id-ID')}</div>
+                    </div>
+                    <div class="flex flex-col space-y-2">
+                        <button onclick="bukaModalEditMaterial(${vendor.id}, ${m.id})" class="w-8 h-8 bg-zinc-800 rounded-full text-white flex items-center justify-center cursor-pointer active:bg-zinc-700">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                        <button onclick="hapusMaterial(${vendor.id}, ${m.id})" class="w-8 h-8 bg-red-600/20 rounded-full text-red-500 flex items-center justify-center cursor-pointer active:bg-red-600/40">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+
+        // ================= VENDOR LOGIC =================
+        function bukaModalVendor() {
+            document.getElementById('modalVendorTitle').innerText = "Tambah Vendor Baru";
+            document.getElementById('formVendor').reset();
+            document.getElementById('vendorId').value = "";
+            document.getElementById('modalVendor').classList.remove('hidden');
+            document.getElementById('modalVendor').classList.add('flex');
+        }
+
+        function tutupModalVendor() {
+            document.getElementById('modalVendor').classList.remove('flex');
+            document.getElementById('modalVendor').classList.add('hidden');
+        }
+
+        function simpanVendor(e) {
+            e.preventDefault();
+            const id = document.getElementById('vendorId').value;
+            const nama = document.getElementById('namaVendor').value;
+            const telp = document.getElementById('noTelpon').value;
+            const alamat = document.getElementById('alamatVendor').value;
+
+            if (id) {
+                let v = dataVendor.find(item => item.id == id);
+                v.nama = nama;
+                v.telp = telp;
+                v.alamat = alamat;
+            } else {
+                dataVendor.push({ id: Date.now(), nama, telp, alamat, material: [] });
+            }
+            simpanKeStorage();
+            tutupModalVendor();
+        }
+
+        function editVendor(id) {
+            let v = dataVendor.find(item => item.id == id);
+            document.getElementById('modalVendorTitle').innerText = "Edit Vendor";
+            document.getElementById('vendorId').value = v.id;
+            document.getElementById('namaVendor').value = v.nama;
+            document.getElementById('noTelpon').value = v.telp;
+            document.getElementById('alamatVendor').value = v.alamat;
+            document.getElementById('modalVendor').classList.remove('hidden');
+            document.getElementById('modalVendor').classList.add('flex');
+        }
+
+        function hapusVendor(id) {
+            if (confirm("Hapus vendor ini secara permanen?")) {
+                dataVendor = dataVendor.filter(item => item.id != id);
+                simpanKeStorage();
+            }
+        }
+
+        // ================= MATERIAL LOGIC =================
+        function bukaModalMaterial(vendorId) {
+            document.getElementById('modalMaterialTitle').innerText = "Tambah Material";
+            document.getElementById('formMaterial').reset();
+            document.getElementById('targetVendorId').value = vendorId;
+            document.getElementById('materialId').value = "";
+            document.getElementById('modalMaterial').classList.remove('hidden');
+            document.getElementById('modalMaterial').classList.add('flex');
+        }
+
+        function bukaModalEditMaterial(vendorId, materialId) {
+            let vendor = dataVendor.find(v => v.id == vendorId);
+            let material = vendor.material.find(m => m.id == materialId);
+            
+            document.getElementById('modalMaterialTitle').innerText = "Update Material";
+            document.getElementById('targetVendorId').value = vendorId;
+            document.getElementById('materialId').value = material.id;
+            document.getElementById('tipeMaterial').value = material.tipe;
+            document.getElementById('namaMaterial').value = material.nama;
+            document.getElementById('hargaMaterial').value = material.harga;
+
+            document.getElementById('modalMaterial').classList.remove('hidden');
+            document.getElementById('modalMaterial').classList.add('flex');
+        }
+
+        function tutupModalMaterial() {
+            document.getElementById('modalMaterial').classList.remove('flex');
+            document.getElementById('modalMaterial').classList.add('hidden');
+        }
+
+        function simpanMaterial(e) {
+            e.preventDefault();
+            const vendorId = document.getElementById('targetVendorId').value;
+            const materialId = document.getElementById('materialId').value;
+            const tipe = document.getElementById('tipeMaterial').value;
+            const nama = document.getElementById('namaMaterial').value;
+            const harga = document.getElementById('hargaMaterial').value;
+
+            let vendor = dataVendor.find(v => v.id == vendorId);
+            if (vendor) {
+                if (materialId) {
+                    let m = vendor.material.find(item => item.id == materialId);
+                    m.tipe = tipe;
+                    m.nama = nama;
+                    m.harga = Number(harga);
+                } else {
+                    vendor.material.push({ id: Date.now(), tipe, nama, harga: Number(harga) });
+                }
+                
+                // Save to local storage
+                localStorage.setItem('rekap_vendor_mobile', JSON.stringify(dataVendor));
+                
+                // Refresh list if modal list is open
+                if(currentVendorId == vendorId) {
+                    document.getElementById('modalListMaterialSubtitle').innerText = `${vendor.material.length} Jenis Material Tersimpan`;
+                    renderIsiListMaterial(vendor);
+                }
+                
+                // Refresh main background numbers
+                renderListVendor();
+                tutupModalMaterial();
+            }
+        }
+
+        function hapusMaterial(vendorId, materialId) {
+            if (confirm("Hapus material ini?")) {
+                let vendor = dataVendor.find(v => v.id == vendorId);
+                if (vendor) {
+                    vendor.material = vendor.material.filter(m => m.id != materialId);
+                    localStorage.setItem('rekap_vendor_mobile', JSON.stringify(dataVendor));
+                    
+                    if(currentVendorId == vendorId) {
+                        document.getElementById('modalListMaterialSubtitle').innerText = `${vendor.material.length} Jenis Material Tersimpan`;
+                        renderIsiListMaterial(vendor);
+                    }
+                    renderListVendor();
+                }
+            }
+        }
+
+        // ================= WHATSAPP SHARE =================
+        function bukaModalShare() {
+            const container = document.getElementById('listCheckboxVendor');
+            container.innerHTML = "";
+            if (dataVendor.length === 0) {
+                container.innerHTML = `<p class="text-xs text-zinc-500 italic text-center py-4 bg-zinc-950 rounded-xl">Data kosong.</p>`;
+            } else {
+                dataVendor.forEach((v, index) => {
+                    let div = document.createElement('label');
+                    div.className = "flex items-center space-x-3 p-3 bg-zinc-950 rounded-xl border border-zinc-800 cursor-pointer text-xs";
+                    div.innerHTML = `
+                        <input type="checkbox" name="shareVendor" value="${v.id}" checked class="w-5 h-5 text-orange-600 bg-zinc-900 border-zinc-700 rounded focus:ring-orange-600 focus:ring-2">
+                        <div class="flex-1">
+                            <span class="font-bold text-white text-sm">${v.nama}</span>
+                            <span class="text-orange-500 block text-[10px] font-bold uppercase mt-0.5">${v.material.length} item</span>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+            document.getElementById('modalShare').classList.remove('hidden');
+            document.getElementById('modalShare').classList.add('flex');
+        }
+
+        function tutupModalShare() {
+            document.getElementById('modalShare').classList.remove('flex');
+            document.getElementById('modalShare').classList.add('hidden');
+        }
+
+        function pilihSemuaVendor(status) {
+            const checkboxes = document.querySelectorAll('input[name="shareVendor"]');
+            checkboxes.forEach(cb => cb.checked = status);
+        }
+
+        function kirimPilihanKeWA() {
+            const checkedBoxes = document.querySelectorAll('input[name="shareVendor"]:checked');
+            if (checkedBoxes.length === 0) {
+                alert("Pilih minimal satu vendor!");
+                return;
+            }
+
+            let selectedIds = Array.from(checkedBoxes).map(cb => Number(cb.value));
+            let vendorsToShare = dataVendor.filter(v => selectedIds.includes(v.id));
+
+            let pesan = "📋 *REKAP HARGA MATERIAL* 📋\n\n";
+            vendorsToShare.forEach((v, i) => {
+                pesan += `*${i + 1}. ${v.nama}*\n`;
+                pesan += `📞 Telp: ${v.telp}\n`;
+                pesan += `📍 Alamat: ${v.alamat}\n`;
+                pesan += `🛒 *Daftar Material:*\n`;
+                if (v.material.length === 0) {
+                    pesan += `   _(Kosong)_\n`;
+                } else {
+                    v.material.forEach(m => {
+                        pesan += `   - [${m.tipe}] ${m.nama} : Rp ${Number(m.harga).toLocaleString('id-ID')}\n`;
+                    });
+                }
+                pesan += `\n➖➖➖➖➖➖➖➖➖➖\n\n`;
+            });
+
+            let waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(pesan)}`;
+            window.open(waUrl, '_blank');
+            tutupModalShare();
+        }
+
+        // ================= BACKUP & RESTORE =================
+        function bukaModalBackup() {
+            document.getElementById('modalBackup').classList.remove('hidden');
+            document.getElementById('modalBackup').classList.add('flex');
+        }
+
+        function tutupModalBackup() {
+            document.getElementById('modalBackup').classList.remove('flex');
+            document.getElementById('modalBackup').classList.add('hidden');
+        }
+
+        function exportJSON() {
+            let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataVendor, null, 2));
+            let downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `DataVendor_${new Date().toISOString().slice(0,10)}.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function exportCSV() {
+            let csvRows = ["Nama Vendor,No Telepon,Alamat,Tipe Material,Nama Material,Harga"];
+            dataVendor.forEach(v => {
+                if (v.material.length === 0) {
+                    csvRows.push(`"${v.nama}","${v.telp}","${v.alamat}","","",""`);
+                } else {
+                    v.material.forEach(m => {
+                        csvRows.push(`"${v.nama}","${v.telp}","${v.alamat}","${m.tipe}","${m.nama}",${m.harga}`);
+                    });
+                }
+            });
+
+            let blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            let url = URL.createObjectURL(blob);
+            let downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", url);
+            downloadAnchor.setAttribute("download", `DataVendor_${new Date().toISOString().slice(0,10)}.csv`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function importData(event) {
+            let file = event.target.files[0];
+            if (!file) return;
+
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let content = e.target.result;
+                if (file.name.endsWith('.json')) {
+                    try {
+                        let parsed = JSON.parse(content);
+                        if (Array.isArray(parsed)) {
+                            dataVendor = parsed;
+                            simpanKeStorage();
+                            alert("Data berhasil diimport!");
+                            tutupModalBackup();
+                        } else {
+                            alert("Format JSON tidak valid.");
+                        }
+                    } catch (err) {
+                        alert("Gagal memparsing file JSON.");
+                    }
+                } else if (file.name.endsWith('.csv')) {
+                    let lines = content.split('\n');
+                    let newVendorsMap = {};
+                    for (let i = 1; i < lines.length; i++) {
+                        let row = lines[i].trim();
+                        if (!row) continue;
+                        let cols = row.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || row.split(',');
+                        if (cols.length >= 3) {
+                            let nama = cols[0].replace(/"/g, '');
+                            let telp = cols[1].replace(/"/g, '');
+                            let alamat = cols[2].replace(/"/g, '');
+                            let tipe = cols[3] ? cols[3].replace(/"/g, '') : '';
+                            let namaMat = cols[4] ? cols[4].replace(/"/g, '') : '';
+                            let harga = cols[5] ? Number(cols[5].replace(/"/g, '')) : 0;
+
+                            if (!newVendorsMap[nama]) {
+                                newVendorsMap[nama] = { id: Date.now() + Math.random(), nama, telp, alamat, material: [] };
+                            }
+                            if (namaMat) {
+                                newVendorsMap[nama].material.push({ id: Date.now() + Math.random(), tipe, nama: namaMat, harga });
+                            }
+                        }
+                    }
+                    dataVendor = Object.values(newVendorsMap);
+                    simpanKeStorage();
+                    alert("Data CSV berhasil diimport!");
+                    tutupModalBackup();
+                } else {
+                    alert("Gunakan file .json atau .csv");
+                }
+                
+                // reset input file
+                document.getElementById('fileInput').value = "";
+            };
+            reader.readAsText(file);
+        }
+
+        // Init
+        renderListVendor();
+    </script>
+</body>
+</html>
